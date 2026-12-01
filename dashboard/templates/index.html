@@ -31,6 +31,22 @@
             text-transform: uppercase;
         }
 
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        #fullscreen-btn {
+            background: #2b221d;
+            color: #f3e9df;
+            border: 1px solid #a8968a;
+            border-radius: 8px;
+            padding: 10px 18px;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+
         .unit {
         font-size: 0.4em;
         color: #a8968a;
@@ -49,42 +65,61 @@
 </head>
 
 <body>
+    <header>
     <h1>Espresso Monitor</h1>
+    <button id="fullscreen-btn">Fullscreen</button>
+    </header>
 
-<div class="readings">
-    <div class="card">
-        <h2>Temperature</h2>
-        <p class="value"><span id="temperature">--</span><span class="unit">°C</span></p>
+    <div class="readings">
+        <div class="card">
+            <h2>Temperature</h2>
+            <p class="value"><span id="temperature">--</span><span class="unit">°C</span></p>
+        </div>
+
+        <div class="card">
+            <h2>Pressure</h2>
+            <p class="value"><span id="pressure">--</span><span class="unit">bar</span></p>
+        </div>
+
+        <div class="card">
+            <h2>Weight</h2>
+            <p class="value"><span id="weight">--</span><span class="unit">g</span></p>
+        </div>
     </div>
 
-    <div class="card">
-        <h2>Pressure</h2>
-        <p class="value"><span id="pressure">--</span><span class="unit">bar</span></p>
-    </div>
+    <script>
+        // ---- MQTT: live sensor readings ----
+        const client = mqtt.connect("ws://" + location.hostname + ":9001");
 
-    <div class="card">
-        <h2>Weight</h2>
-        <p class="value"><span id="weight">--</span><span class="unit">g</span></p>
-    </div>
-</div>
+        client.on("connect", function () {
+            console.log("Connected to MQTT");
+            client.subscribe("espresso/#");
+        });
 
-<script>
-    const client = mqtt.connect("ws://" + location.hostname + ":9001");
+        client.on("message", function (topic, message) {
+            const value = parseFloat(message.toString());
+            const id = topic.split("/")[1];
+            const element = document.getElementById(id);
+            if (element) {
+                element.textContent = value.toFixed(1);
+            }
+        });
 
-    client.on("connect", function () {
-        console.log("Connected to MQTT");
-        client.subscribe("espresso/#");
-    });
+        // ---- Fullscreen toggle ----
+        const fsButton = document.getElementById("fullscreen-btn");
 
-    client.on("message", function (topic, message) {
-        const value = parseFloat(message.toString());
-        const id = topic.split("/")[1];
-        const element = document.getElementById(id);
-        if (element) {
-            element.textContent = value.toFixed(1);
-        }
-    });
-</script>
+        fsButton.addEventListener("click", function () {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen();
+            } else {
+                document.exitFullscreen();
+            }
+        });
+
+        document.addEventListener("fullscreenchange", function () {
+            fsButton.textContent = document.fullscreenElement ? "Exit fullscreen" : "Fullscreen";
+        });
+    </script>
 
 </body>
 </html>
