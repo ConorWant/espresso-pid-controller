@@ -2,23 +2,65 @@
 <html>
 <head>
     <title>Espresso Monitor</title>
+    <style>
+    body {
+        background: #1e1814;
+        color: #f3e9df;
+        font-family: system-ui, sans-serif;
+        margin: 0;
+        padding: 20px;
+    }
+
+    .readings {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+    }
+
+    .card {
+        background: #2b221d;
+        border-radius: 16px;
+        padding: 20px;
+    }
+
+    .card h2 {
+        margin: 0;
+        font-size: 1rem;
+        color: #a8968a;
+        text-transform: uppercase;
+    }
+
+    .unit {
+    font-size: 0.4em;
+    color: #a8968a;
+    margin-left: 6px;
+}
+
+    .value {
+        font-size: 4rem;
+        font-weight: bold;
+        margin: 10px 0 0;
+    }
+</style>
 </head>
 <body>
     <h1>Espresso Monitor</h1>
 
-    <div>
+<div class="readings">
+    <div class="card">
         <h2>Temperature</h2>
-        <p><span id="temperature">--</span> °C</p>
+        <p class="value"><span id="temperature">--</span><span class="unit">°C</span></p>
     </div>
 
-    <div>
+    <div class="card">
         <h2>Pressure</h2>
-        <p><span id="pressure">--</span> bar</p>
+        <p class="value"><span id="pressure">--</span><span class="unit">bar</span></p>
     </div>
 
-    <div>
+    <div class="card">
         <h2>Weight</h2>
-        <p><span id="weight">--</span> g</p>
+        <p class="value"><span id="weight">--</span><span class="unit">g</span></p>
     </div>
+</div>
 </body>
 </html>
