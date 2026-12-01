@@ -2,47 +2,52 @@
 <html>
 <head>
     <title>Espresso Monitor</title>
+
     <style>
-    body {
-        background: #1e1814;
-        color: #f3e9df;
-        font-family: system-ui, sans-serif;
-        margin: 0;
-        padding: 20px;
-    }
+        body {
+            background: #1e1814;
+            color: #f3e9df;
+            font-family: system-ui, sans-serif;
+            margin: 0;
+            padding: 20px;
+        }
 
-    .readings {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 20px;
-    }
+        .readings {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
 
-    .card {
-        background: #2b221d;
-        border-radius: 16px;
-        padding: 20px;
-    }
+        .card {
+            background: #2b221d;
+            border-radius: 16px;
+            padding: 20px;
+        }
 
-    .card h2 {
-        margin: 0;
-        font-size: 1rem;
+        .card h2 {
+            margin: 0;
+            font-size: 1rem;
+            color: #a8968a;
+            text-transform: uppercase;
+        }
+
+        .unit {
+        font-size: 0.4em;
         color: #a8968a;
-        text-transform: uppercase;
-    }
+        margin-left: 6px;
+        }
 
-    .unit {
-    font-size: 0.4em;
-    color: #a8968a;
-    margin-left: 6px;
-}
+        .value {
+            font-size: 4rem;
+            font-weight: bold;
+            margin: 10px 0 0;
+        }
+    </style>
 
-    .value {
-        font-size: 4rem;
-        font-weight: bold;
-        margin: 10px 0 0;
-    }
-</style>
+<script src="{{ url_for('static', filename='mqtt.min.js') }}"></script>
+
 </head>
+
 <body>
     <h1>Espresso Monitor</h1>
 
@@ -62,5 +67,24 @@
         <p class="value"><span id="weight">--</span><span class="unit">g</span></p>
     </div>
 </div>
+
+<script>
+    const client = mqtt.connect("ws://" + location.hostname + ":9001");
+
+    client.on("connect", function () {
+        console.log("Connected to MQTT");
+        client.subscribe("espresso/#");
+    });
+
+    client.on("message", function (topic, message) {
+        const value = parseFloat(message.toString());
+        const id = topic.split("/")[1];
+        const element = document.getElementById(id);
+        if (element) {
+            element.textContent = value.toFixed(1);
+        }
+    });
+</script>
+
 </body>
 </html>
