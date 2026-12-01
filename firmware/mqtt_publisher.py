@@ -12,6 +12,7 @@ while not wlan.isconnected():
 print("WiFi connected:", wlan.ifconfig()[0])
 
 # MAX31855 thermocouple
+TEMP_OFFSET = 20  # °C
 spi = SPI(0, baudrate=5000000, polarity=0, phase=0,
           sck=Pin(18), mosi=Pin(19), miso=Pin(16))
 cs = Pin(17, Pin.OUT)
@@ -23,7 +24,7 @@ def read_temperature():
     cs.value(1)
     if data[3] & 0x01:
         return None
-    return ((data[0] << 8 | data[1]) >> 2) * 0.25
+    return ((data[0] << 8 | data[1]) >> 2) * 0.25 + TEMP_OFFSET
 
 # HX711 load cell
 class HX711:
